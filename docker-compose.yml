@@ -1,0 +1,65 @@
+# One command starts everything: docker compose up --build
+# API on host port ${API_PORT:-8000}, UI on ${WEB_PORT:-3000}.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: reviews
+      POSTGRES_USER: reviews
+      POSTGRES_PASSWORD: reviews
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reviews -d reviews"]
+      interval: 3s
+      retries: 20
+
+  # Django API. Runs migrations, then serves on port 8000.
+  backend:
+    build:
+      context: ./backend
+      args:
+        INSTALL_ROBERTA: ${INSTALL_ROBERTA:-false}
+    env_file: .env          # create it first: cp .env.example .env
+    volumes:
+      - ./backend:/app
+    environment:
+      DATABASE_URL: postgres://reviews:reviews@db:5432/reviews
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # Healthy = migrations done and /api/health returns 200.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+  # Background worker: classifies imported reviews with Gemini. Same image as the backend.
+  worker:
+    build:
+      context: ./backend
+      args:
+        INSTALL_ROBERTA: ${INSTALL_ROBERTA:-false}
+    command: python manage.py run_worker
+    env_file: .env
+    volumes:
+      - ./backend:/app
+    environment:
+      DATABASE_URL: postgres://reviews:reviews@db:5432/reviews
+    depends_on:
+      backend:
+        condition: service_healthy   # waits until migrations have run
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_TARGET: http://backend:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules   # keep the container's installed packages
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-3000}:3000"

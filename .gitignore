@@ -1,0 +1,17 @@
+.env
+node_modules/
+__pycache__/
+*.pyc
+frontend/dist/
+.venv/
+venv/
+env/
+backend/db.sqlite3
+my_labels.csv
+.DS_Store
+.vscode/
+.idea/
+
+# Personal files - kept locally, not pushed to GitHub
+LOOM_AND_INTERVIEW_GUIDE.md
+ASSIGNMENT_BRIEF.md
