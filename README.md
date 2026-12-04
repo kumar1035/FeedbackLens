@@ -208,7 +208,7 @@ The 12 tests mock Gemini, so they need no key or network. They cover:
 
 ## 10. AI tools used
 
-- **Claude Code:** implementation help, code generation and debugging.
+- **Claude:** implementation help, code generation and debugging.
 - **ChatGPT:** understanding the assignment, architecture decisions, technical explanations and interview preparation.
 
 ## 11. Next steps with another day
