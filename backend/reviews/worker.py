@@ -6,7 +6,8 @@ Flow for one AnalysisJob:
   3. classify pending reviews in batches (a few batches in parallel threads)
   4. save validated labels; reviews Gemini skipped are retried, up to MAX_REVIEW_ATTEMPTS
   5. optional RoBERTa overall sentiment
-  6. mark job completed (or failed if some reviews could not be labelled)
+  6. mark job completed (or failed if some reviews 
+  could not be labelled)
 """
 import logging
 import re
@@ -14,6 +15,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from django.conf import settings
+
 from django.db import transaction
 
 from . import classifier, sentiment_model
