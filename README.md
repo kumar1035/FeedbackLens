@@ -376,3 +376,9 @@ The tests use mocked Gemini responses and cover:
 - Introduce manual review and correction of AI-generated labels.
 - Add stronger job coordination to support multiple background workers.
 - Provide natural-language querying over analytics with results computed from database data.
+
+
+
+
+cd C:\Users\kumar\Downloads\candidate_pack\candidate_pack
+.\start.ps1
